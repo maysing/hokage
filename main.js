@@ -131,18 +131,41 @@ if (dateInput) {
 //Tidsbokning
 
 
+
 document.addEventListener("DOMContentLoaded", function () {
   const dateInput = document.getElementById("booking-date");
   const timeSelect = document.getElementById("booking-time");
+  const bookingForm = document.getElementById("booking-form");
 
-  if (!dateInput || !timeSelect) return;
+  if (!dateInput || !timeSelect || !bookingForm) return;
+
+  // Stängda datum: 2–6 januari 2027
+  const closedDates = [
+    "2027-01-02",
+    "2027-01-03",
+    "2027-01-04",
+    "2027-01-05",
+    "2027-01-06"
+  ];
 
   function updateBookingTimes() {
     const selectedDate = dateInput.value;
 
     timeSelect.innerHTML = '<option value="">Välj en tid</option>';
+    timeSelect.disabled = false;
 
     if (!selectedDate) return;
+
+    if (closedDates.includes(selectedDate)) {
+      timeSelect.disabled = true;
+
+      const option = document.createElement("option");
+      option.textContent = "Restaurangen är stängd";
+      option.value = "";
+
+      timeSelect.appendChild(option);
+      return;
+    }
 
     // 0 = söndag, 6 = lördag
     const dayOfWeek = new Date(
@@ -156,7 +179,7 @@ document.addEventListener("DOMContentLoaded", function () {
       times.push("12:00", "14:30");
     }
 
-    // Vanliga middagstider: 17:00–22:00
+    // Middagstider: 17:00–22:00
     for (let hour = 17; hour <= 21; hour++) {
       times.push(
         String(hour).padStart(2, "0") + ":00"
@@ -177,10 +200,25 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
+  // Uppdatera tider när datum ändras
   dateInput.addEventListener("change", updateBookingTimes);
 
+  // Kontrollera att stängda datum inte kan skickas
+  bookingForm.addEventListener("submit", function (event) {
+    if (closedDates.includes(dateInput.value)) {
+      event.preventDefault();
+
+      alert("Restaurangen är stängd den 2–6 januari. Vänligen välj ett annat datum.");
+
+      dateInput.value = "";
+      updateBookingTimes();
+    }
+  });
+
+  // Kör vid sidladdning
   updateBookingTimes();
 });
+
 
 
 // CAMPAIGN POPUP
